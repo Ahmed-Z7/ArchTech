@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BUILDING_IDS, getBuilding, type Building } from '@/lib/building';
 import { uploadData, useProjects } from '@/lib/projects';
 import type { Imported } from './three/ImportedModel';
+import { tr } from '@/lib/lang';
 
 const cache = new Map<string, Imported>();
 export interface ModelState { id: string; name: string; building: Building | null; model: Imported | null; loading: boolean; error: string | null }
@@ -21,7 +22,7 @@ export function useModel(id: string): ModelState {
         const model = await parseModel(data, upload.ext);
         cache.set(id, model);
         if (live) setRes({ id, model, error: null });
-      } catch (e) { if (live) setRes({ id, model: null, error: e instanceof Error ? e.message : 'This model did not load.' }); }
+      } catch (e) { if (live) setRes({ id, model: null, error: e instanceof Error ? e.message : tr('This model did not load.', 'الموديل ما حمّلش.') }); }
     })();
     return () => { live = false; };
   }, [id, upload, isBuilding]);

@@ -3,6 +3,7 @@ import { useSettings } from '../settings';
 import { TOUR, demoHands, type DemoStep } from './demo';
 import { Processor } from './processor';
 import { EMPTY, type EngineKind, type EngineStatus, type Frame, type RawHand } from './types';
+import { tr } from '@/lib/lang';
 
 interface HubState { status: EngineStatus; engine: EngineKind | null; note: string | null; fps: number }
 export const useHub = create<HubState>(() => ({ status: 'off', engine: null, note: null, fps: 0 }));
@@ -11,6 +12,13 @@ export const useHub = create<HubState>(() => ({ status: 'off', engine: null, not
 export const useCommand = create<{ command: Frame['command']; raw: Frame['raw']; hands: number }>(() => ({ command: 'NONE', raw: 'NONE', hands: 0 }));
 
 type Listener = (f: Frame) => void;
+
+/** The Python engine sends short codes, so the words here can follow the page language. */
+const ENGINE_ERROR: Record<string, string> = {
+  stopped: tr('The Python engine stopped. The reason is printed in its window.', 'محرك Python وقف. السبب مكتوب في الشاشة بتاعته.'),
+  no_camera: tr('The Python engine could not open the camera. Close other programs that use it.', 'محرك Python مش عارف يفتح الكاميرا. اقفل أي برنامج تاني بيستخدمها.'),
+  no_picture: tr('The camera stopped sending pictures. Check its cable.', 'الكاميرا بطلت تبعت صورة. راجع السلك بتاعها.'),
+};
 
 class GestureHub {
   frame: Frame = EMPTY;
@@ -40,7 +48,7 @@ class GestureHub {
       if (run !== this.run) return;
       if (kind === 'python') {
         await this.start('browser');
-        if (useHub.getState().status === 'running') useHub.setState({ note: 'The Python engine did not answer, so the browser engine took over.' });
+        if (useHub.getState().status === 'running') useHub.setState({ note: tr('The Python engine did not answer, so the browser engine took over.', 'محرك Python ما ردش، فالمتصفح كمّل مكانه.') });
         return;
       }
       useHub.setState({ status: 'error', note: explain(e) });
@@ -94,13 +102,13 @@ class GestureHub {
       ws.onmessage = (e) => {
         try {
           const d = JSON.parse(e.data);
-          if (d.error) { useHub.setState({ note: d.error }); return; }
+          if (d.error) { useHub.setState({ note: ENGINE_ERROR[d.error] ?? ENGINE_ERROR.stopped }); return; }
           this.feed(d.hands ?? []);
         } catch { /* a cut-off message is skipped; the next one arrives in 30 ms */ }
       };
       ws.onopen = () => { clearTimeout(timer); resolve(() => { ws.onclose = null; ws.close(); }); };
       ws.onerror = () => { clearTimeout(timer); reject(new Error('refused')); };
-      ws.onclose = () => { if (run === this.run && useHub.getState().status === 'running') { this.stop(); useHub.setState({ status: 'error', note: 'The Python engine closed the connection. Start it again, then press Start.' }); } };
+      ws.onclose = () => { if (run === this.run && useHub.getState().status === 'running') { this.stop(); useHub.setState({ status: 'error', note: tr('The Python engine closed the connection. Start it again, then press Start.', 'محرك Python قفل الاتصال. شغّله تاني وبعدين دوس ابدأ.') }); } };
     });
   }
 
@@ -138,10 +146,10 @@ class GestureHub {
 
 function explain(e: unknown): string {
   const n = e instanceof Error ? e.name + e.message : '';
-  if (/NotAllowed|Permission/i.test(n)) return 'The camera is blocked for this site. Allow it from the address bar, then press Start. The demo hand works without a camera.';
-  if (/NotFound|DevicesNotFound/i.test(n)) return 'No camera was found. Plug one in, or use the demo hand.';
-  if (/NotReadable|TrackStart/i.test(n)) return 'Another program is using the camera. Close it, then press Start.';
-  if (/insecure/.test(n)) return 'Browsers only open the camera on https or localhost.';
-  return 'Hand tracking could not start. Reload the page, or use the demo hand.';
+  if (/NotAllowed|Permission/i.test(n)) return tr('The camera is blocked for this site. Allow it from the address bar, then press Start. The demo hand works without a camera.', 'الكاميرا مقفولة على الموقع ده. اسمح بيها من شريط العنوان ودوس ابدأ. الإيد التجريبية شغالة من غير كاميرا.');
+  if (/NotFound|DevicesNotFound/i.test(n)) return tr('No camera was found. Plug one in, or use the demo hand.', 'مفيش كاميرا. وصّل واحدة، أو جرّب الإيد التجريبية.');
+  if (/NotReadable|TrackStart/i.test(n)) return tr('Another program is using the camera. Close it, then press Start.', 'في برنامج تاني واخد الكاميرا. اقفله ودوس ابدأ.');
+  if (/insecure/.test(n)) return tr('Browsers only open the camera on https or localhost.', 'المتصفح بيفتح الكاميرا على https أو localhost بس.');
+  return tr('Hand tracking could not start. Reload the page, or use the demo hand.', 'تتبع الإيد ما اشتغلش. افتح الصفحة تاني، أو جرّب الإيد التجريبية.');
 }
 export const hub = new GestureHub();

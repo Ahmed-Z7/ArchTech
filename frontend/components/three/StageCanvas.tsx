@@ -10,6 +10,7 @@ import { TAP_ID, tapAt } from '@/lib/tap';
 import BuildingMesh, { liftGap } from './BuildingMesh';
 import ImportedModel, { BANDS, type Imported } from './ImportedModel';
 import { usePalette } from './palette';
+import { tr } from '@/lib/lang';
 
 export interface StageCanvasProps {
   stage: Stage; building?: Building | null; model?: Imported | null; hotRoom?: string | null;
@@ -136,7 +137,7 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 const canWebGL = () => {
   try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; }
 };
-const NoGL = () => <div className="grid h-full place-items-center p-6 text-center"><p className="max-w-sm">3D could not start in this browser. Turn on hardware acceleration in the browser settings, then reload the page.</p></div>;
+const NoGL = () => <div className="grid h-full place-items-center p-6 text-center"><p className="max-w-sm">{tr("3D could not start in this browser. Turn on hardware acceleration in the browser settings, then reload the page.", "الـ 3D مش راضي يشتغل في المتصفح ده. شغّل Hardware acceleration من إعدادات المتصفح وافتح الصفحة تاني.")}</p></div>;
 
 export default function StageCanvas({ stage, building, model, hotRoom, gestures = true, source, label, children, className = '', fill = 0.95, offset = [0, 0], wheel = true, still = false }: StageCanvasProps) {
   const p = usePalette(), dpr = useSettings((s) => s.dpr);
@@ -161,7 +162,7 @@ export default function StageCanvas({ stage, building, model, hotRoom, gestures 
   const span = building ? Math.max(building.size[0], building.size[2]) : model ? Math.max(model.size[0], model.size[2]) : 24;
   const base = building ? Math.min(0, building.center[1] - building.size[1] / 2) : 0;
   return (
-    <div ref={box} className={`relative ${className}`} tabIndex={still ? -1 : 0} onKeyDown={onKey} role={still ? 'img' : 'application'} aria-label={still ? label : `${label}. Arrow keys turn the model, plus and minus zoom, Home resets.`}>
+    <div ref={box} className={`relative ${className}`} tabIndex={still ? -1 : 0} onKeyDown={onKey} role={still ? 'img' : 'application'} aria-label={still ? label : tr(`${label}. Arrow keys turn the model, plus and minus zoom, Home resets.`, `${label}. الأسهم بتلف الموديل، وزائد وناقص للزووم، وHome بيرجّعه لأوله.`)}>
       <Guard>
         <Canvas frameloop="demand" dpr={[1, dpr]} camera={{ fov: 32 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }} onCreated={({ gl: r }) => { r.localClippingEnabled = true; }} onPointerMissed={() => { if (stage.get().picked) stage.set({ picked: null }); }} style={{ position: 'absolute', inset: 0 }}>
           <hemisphereLight args={[p.film ? '#ffffff' : '#e4edff', p.film ? '#aab9dd' : '#3a5099', 2.1]} />

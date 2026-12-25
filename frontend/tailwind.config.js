@@ -11,9 +11,9 @@ module.exports = {
     },
     borderRadius: { none: '0', DEFAULT: '2px', full: '999px' },
     fontSize: {
-      xs: ['0.8125rem', '1.15rem'], sm: ['0.9rem', '1.35rem'], base: ['1rem', '1.6rem'], lg: ['1.2rem', '1.7rem'],
-      xl: ['1.5rem', '1.85rem'], '2xl': ['2rem', '2.25rem'], '3xl': ['clamp(2.3rem, 4.4vw, 3.6rem)', '1.04'], '4xl': ['clamp(2.8rem, 6.4vw, 5.6rem)', '0.98'],
+      xs: ['0.8125rem', '1.15rem'], sm: ['0.875rem', '1.45rem'], base: ['1rem', '1.75rem'], lg: ['1.15rem', '1.85rem'],
+      xl: ['1.5rem', '1.85rem'], '2xl': ['1.85rem', '2.5rem'], '3xl': ['clamp(2rem, 3.9vw, 3.2rem)', 'var(--lh3)'], '4xl': ['clamp(2.8rem, 6.4vw, 5.2rem)', 'var(--lh4)'],
     },
-    extend: { fontFamily: { sans: ['"Archivo Variable"', 'system-ui', 'sans-serif'] }, transitionTimingFunction: { set: 'cubic-bezier(.2,.8,.2,1)' } },
+    extend: { fontFamily: { sans: ['"Archivo Variable"', '"Alexandria Variable"', 'system-ui', 'sans-serif'] }, transitionTimingFunction: { set: 'cubic-bezier(.2,.8,.2,1)' } },
   },
 };

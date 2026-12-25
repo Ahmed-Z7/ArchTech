@@ -20,7 +20,7 @@
   * { border-color: rgb(var(--line) / var(--line-a)); }
   html { background: rgb(var(--ground)); -webkit-text-size-adjust: 100%; }
   body { @apply bg-ground text-ink font-sans text-base antialiased; font-variant-numeric: tabular-nums; }
-  h1, h2, h3 { font-stretch: 116%; font-weight: 620; letter-spacing: -0.018em; text-wrap: balance; }
+  h1, h2, h3 { font-stretch: 116%; font-weight: 620; text-wrap: balance; } /* No letter-spacing: it breaks joined Arabic letters. */
   p { text-wrap: pretty; }
   button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid rgb(var(--trace)); outline-offset: 2px; }
@@ -49,9 +49,9 @@
   .page { @apply mx-auto w-full max-w-[1400px] px-5 md:px-8 pb-20 pt-8; }
   .dim { @apply text-muted; }
   table.data { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  table.data th { text-align: left; font-weight: 500; color: rgb(var(--muted)); padding: .5rem .75rem .5rem 0; border-bottom: 1px solid rgb(var(--line) / .4); }
-  table.data td { padding: .55rem .75rem .55rem 0; border-bottom: 1px solid rgb(var(--line) / var(--line-a)); }
-  table.data .n { text-align: right; }
+  table.data th { text-align: start; font-weight: 500; color: rgb(var(--muted)); padding-block: .5rem; padding-inline: 0 .75rem; border-bottom: 1px solid rgb(var(--line) / .4); }
+  table.data td { padding-block: .55rem; padding-inline: 0 .75rem; border-bottom: 1px solid rgb(var(--line) / var(--line-a)); }
+  table.data .n { text-align: end; }
 }
 /* A dimension line: the one drawing convention every reader of plans knows. */
 .dimline { position: relative; height: 1px; background: currentColor; }
@@ -64,3 +64,20 @@
 .draw { stroke-dasharray: 1; animation: draw 1.6s cubic-bezier(.4,0,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
 [data-motion='off'] *, [data-motion='off'] *::before { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+
+/* The story: a survey line crosses the sheet and the next page is drawn behind it. */
+@keyframes wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes wipe-ltr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes scan { from { inset-inline-start: 0; opacity: 1; } 85% { opacity: 1; } to { inset-inline-start: 100%; opacity: 0; } }
+.wipe { animation: wipe .85s cubic-bezier(.6,0,.2,1) backwards; }
+[dir='ltr'] .wipe { animation-name: wipe-ltr; }
+.scan { position: absolute; inset-block: 0; width: 2px; opacity: 0; background: rgb(var(--trace)); box-shadow: 0 0 28px 5px rgb(var(--trace) / .45); animation: scan .85s cubic-bezier(.6,0,.2,1); }
+.stagger > * { animation: rise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+.stagger > :nth-child(1) { animation-delay: .45s; } .stagger > :nth-child(2) { animation-delay: .6s; } .stagger > :nth-child(3) { animation-delay: .75s; } .stagger > :nth-child(n+4) { animation-delay: .9s; }
+.word { display: inline-block; animation: rise .65s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes ping { from { transform: scale(.5); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+.ping { animation: ping 1.5s cubic-bezier(.2,.8,.2,1) infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 12px rgb(var(--trace) / 0), 0 0 44px rgb(var(--trace) / .5); } }
+.glow { box-shadow: 0 0 0 0 rgb(var(--trace) / .5), 0 0 20px rgb(var(--trace) / .25); animation: glow 2.4s ease-in-out infinite; }
+[dir='ltr'] h1, [dir='ltr'] h2, [dir='ltr'] h3 { letter-spacing: -0.018em; }
+:root { --lh3: 1.32; --lh4: 1.2; } [dir='ltr'] { --lh3: 1.06; --lh4: 1; }

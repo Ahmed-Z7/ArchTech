@@ -5,13 +5,15 @@ import { useRouter } from 'next/router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Logo } from '../Logo';
 import { HandMenu } from './HandControl';
+import Prefs from './Prefs';
+import { tr } from '@/lib/lang';
 
 export const NAV = [
-  { href: '/workspace', label: 'Workspace' }, { href: '/projects', label: 'Projects' }, { href: '/explorer', label: 'Explorer' },
-  { href: '/blueprints-2d-3d', label: '2D and 3D' }, { href: '/collaboration', label: 'Review' }, { href: '/analytics', label: 'Quantities' },
-  { href: '/gesture-lab', label: 'Gesture lab' }, { href: '/guide', label: 'Academy' },
+  { href: '/workspace', label: tr('Workspace', 'مساحة الشغل') }, { href: '/projects', label: tr('Projects', 'المشاريع') }, { href: '/explorer', label: tr('Explorer', 'المستكشف') },
+  { href: '/blueprints-2d-3d', label: tr('2D and 3D', '2D و 3D') }, { href: '/collaboration', label: tr('Review', 'المراجعة') }, { href: '/analytics', label: tr('Quantities', 'الكميات') },
+  { href: '/gesture-lab', label: tr('Gesture lab', 'معمل الحركات') }, { href: '/guide', label: tr('Academy', 'الأكاديمية') },
 ];
-const MORE = [{ href: '/settings', label: 'Settings' }, { href: '/onboarding', label: 'Replay the story' }, { href: '/brand', label: 'Brand' }];
+const MORE = [{ href: '/settings', label: tr('Settings', 'الإعدادات') }, { href: '/onboarding', label: tr('Replay the story', 'شوف القصة تاني') }, { href: '/brand', label: tr('Brand', 'الهوية') }];
 
 export default function Shell({ title, children, full = false }: { title: string; children: ReactNode; full?: boolean }) {
   const { pathname } = useRouter(), [open, setOpen] = useState(false);
@@ -25,17 +27,17 @@ export default function Shell({ title, children, full = false }: { title: string
   return (
     <div className={full ? 'flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden' : 'min-h-dvh'}>
       <Head><title>{`${title} · ArchTech`}</title></Head>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:m-2 focus:bg-trace focus:p-2 focus:text-onaccent">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:m-2 focus:bg-trace focus:p-2 focus:text-onaccent">{tr("Skip to content", "روح للمحتوى")}</a>
       <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-4 border-b bg-ground px-4 md:px-5">
-        <Link href="/" aria-label="ArchTech home" className="shrink-0"><Logo height={27} /></Link>
-        <nav aria-label="Main" className="mx-auto hidden items-center lg:flex">{NAV.map((n) => link(n))}</nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <HandMenu />
-          <Link href="/settings" className="icon-btn hidden lg:inline-flex" style={{ minHeight: 36, width: 36 }} aria-label="Settings"><Gear size={17} aria-hidden /></Link>
-          <button className="icon-btn lg:hidden" style={{ minHeight: 36, width: 36 }} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={18} /> : <Menu size={18} />}</button>
+        <Link href="/" aria-label={tr("ArchTech home", "ArchTech، الرئيسية")} className="shrink-0"><Logo height={27} /></Link>
+        <nav aria-label={tr("Main", "القايمة الرئيسية")} className="mx-auto hidden items-center lg:flex">{NAV.map((n) => link(n))}</nav>
+        <div className="ms-auto flex items-center gap-2 lg:ms-0">
+          <Prefs /><HandMenu />
+          <Link href="/settings" className="icon-btn hidden lg:inline-flex" style={{ minHeight: 36, width: 36 }} aria-label={tr("Settings", "الإعدادات")}><Gear size={17} aria-hidden /></Link>
+          <button className="icon-btn lg:hidden" style={{ minHeight: 36, width: 36 }} aria-label={open ? tr('Close menu', 'اقفل القايمة') : tr('Open menu', 'افتح القايمة')} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </header>
-      {open && <nav aria-label="Menu" className="fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto bg-ground px-5 py-4 lg:hidden"><div className="grid sm:grid-cols-2">{[...NAV, ...MORE].map((n) => link(n, true))}</div></nav>}
+      {open && <nav aria-label={tr("Menu", "القايمة")} className="fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto bg-ground px-5 py-4 lg:hidden"><div className="grid sm:grid-cols-2">{[...NAV, ...MORE].map((n) => link(n, true))}</div></nav>}
       <main id="main" className={full ? 'relative flex min-h-0 flex-1 flex-col' : ''}>{children}</main>
     </div>
   );

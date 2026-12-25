@@ -8,6 +8,7 @@ import type { V3 } from '@/lib/building';
 import type { Ext } from '@/lib/projects';
 import { useStage, type Stage } from '@/lib/stage';
 import { usePalette } from './palette';
+import { tr } from '@/lib/lang';
 
 export const BANDS = 5;
 export interface Imported { bands: THREE.Mesh[][]; size: V3; triangles: number; scale: number }
@@ -19,14 +20,14 @@ export async function parseModel(data: ArrayBuffer, ext: Ext): Promise<Imported>
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
     root = (await loader.parseAsync(data, '').catch((e: Error) => {
-      if (/draco/i.test(e.message)) throw new Error('This file uses Draco compression. Export it without Draco and upload it again.');
-      if (/fetch|load|buffer/i.test(e.message)) throw new Error('This .gltf points to other files. Export it as a single .glb and upload that.');
-      throw new Error('This file could not be read as a 3D model.');
+      if (/draco/i.test(e.message)) throw new Error(tr('This file uses Draco compression. Export it without Draco and upload it again.', 'الملف مضغوط بـ Draco. طلّعه من غير Draco وارفعه تاني.'));
+      if (/fetch|load|buffer/i.test(e.message)) throw new Error(tr('This .gltf points to other files. Export it as a single .glb and upload that.', 'ملف الـ ‎.gltf ده معتمد على ملفات تانية. طلّعه ‎.glb واحد وارفعه.'));
+      throw new Error(tr('This file could not be read as a 3D model.', 'الملف ده مش راضي يتفتح كموديل 3D.'));
     })).scene;
   }
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
-  if (box.isEmpty()) throw new Error('This file has no 3D surfaces in it.');
+  if (box.isEmpty()) throw new Error(tr('This file has no 3D surfaces in it.', 'الملف ده مفيهوش أي أسطح 3D.'));
   const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   // Bring any unit system to a comfortable size, stand it on the ground, centre it.
   const scale = 22 / Math.max(size.x, size.y, size.z), H = size.y * scale;
@@ -63,7 +64,7 @@ export async function parseModel(data: ArrayBuffer, ext: Ext): Promise<Imported>
       bands[k].push(new THREE.Mesh(part, mesh.material));
     });
   });
-  if (!triangles) throw new Error('This file has no 3D surfaces in it.');
+  if (!triangles) throw new Error(tr('This file has no 3D surfaces in it.', 'الملف ده مفيهوش أي أسطح 3D.'));
   return { bands, size: [size.x * scale, H, size.z * scale], triangles, scale };
 }
 
@@ -109,7 +110,7 @@ export default function ImportedModel({ model, stage, plane, lift }: { model: Im
     ev.stopPropagation();
     const at: V3 = [ev.point.x, ev.point.y, ev.point.z], s = stage.get();
     if (s.measure) stage.set({ points: s.points.length >= 2 ? [at] : [...s.points, at] });
-    else stage.set({ picked: { id: `band-${k}`, label: `Section ${k + 1} of ${BANDS}`, kind: 'Uploaded model', level: k + 1, size: null, rooms: [], at } });
+    else stage.set({ picked: { id: `band-${k}`, label: tr(`Section ${k + 1} of ${BANDS}`, `شريحة ${k + 1} من ${BANDS}`), kind: tr('Uploaded model', 'موديل مرفوع'), level: k + 1, size: null, rooms: [], at } });
   };
   return (
     <group>

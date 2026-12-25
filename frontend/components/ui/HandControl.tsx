@@ -6,18 +6,19 @@ import type { EngineKind } from '@/lib/gesture/types';
 import { useSettings } from '@/lib/settings';
 import { tapAt } from '@/lib/tap';
 import { LiveHands } from './HandCanvas';
+import { tr } from '@/lib/lang';
 
 export const ENGINES: { id: EngineKind; name: string; note: string }[] = [
-  { id: 'browser', name: 'Camera', note: 'Tracks your hands in this browser. The picture never leaves the page.' },
-  { id: 'python', name: 'Python engine', note: 'Uses the local server in the backend folder.' },
-  { id: 'demo', name: 'Demo hand', note: 'A virtual hand. No camera needed.' },
+  { id: 'browser', name: tr('Camera', 'الكاميرا'), note: tr('Tracks your hands in this browser. The picture never leaves the page.', 'بيتابع إيدك جوه المتصفح، والصورة مش بتخرج من الصفحة.') },
+  { id: 'python', name: tr('Python engine', 'محرك Python'), note: tr('Uses the local server in the backend folder.', 'بيشتغل بالسيرفر اللي في فولدر backend على جهازك.') },
+  { id: 'demo', name: tr('Demo hand', 'إيد تجريبية'), note: tr('A virtual hand. No camera needed.', 'إيد وهمية، مش محتاجة كاميرا.') },
 ];
 
 export function EngineSwitch({ compact = false }: { compact?: boolean }) {
   const engine = useSettings((s) => s.engine), set = useSettings((s) => s.set), status = useHub((s) => s.status);
   const choose = (id: EngineKind) => { set({ engine: id }); if (status !== 'off') void hub.start(id); };
   return (
-    <div role="group" aria-label="Hand tracking source" className="grid grid-cols-3 gap-1">
+    <div role="group" aria-label={tr("Hand tracking source", "مصدر تتبع الإيد")} className="grid grid-cols-3 gap-1">
       {ENGINES.map((e) => <button key={e.id} className={`btn btn-sm px-1 ${compact ? 'text-xs' : ''}`} aria-pressed={engine === e.id} onClick={() => choose(e.id)}>{e.id === 'python' ? 'Python' : e.name}</button>)}
     </div>
   );
@@ -27,7 +28,7 @@ export function StartButton({ className = '' }: { className?: string }) {
   const status = useHub((s) => s.status), on = status === 'running' || status === 'starting';
   return (
     <button className={`btn ${on ? '' : 'btn-main'} ${className}`} onClick={() => (on ? hub.stop() : void hub.start())}>
-      {on ? <Square size={15} aria-hidden /> : <Play size={15} aria-hidden />}{status === 'starting' ? 'Starting, press to cancel' : on ? 'Stop hand control' : 'Start hand control'}
+      {on ? <Square size={15} aria-hidden /> : <Play size={15} aria-hidden />}{status === 'starting' ? tr('Starting, press to cancel', 'بيبدأ، دوس عشان تلغي') : on ? tr('Stop hand control', 'وقّف التحكم بالإيد') : tr('Start hand control', 'ابدأ التحكم بالإيد')}
     </button>
   );
 }
@@ -42,11 +43,11 @@ export function HandPanel({ view = 'aspect-[4/3]' }: { view?: string }) {
         <LiveHands video className="absolute inset-0 h-full w-full" />
         {status !== 'running' && (
           <div className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-muted">
-            {status === 'starting' ? 'Loading the hand model' : status === 'error' ? 'Not running' : ENGINES.find((e) => e.id === engine)!.note}
+            {status === 'starting' ? tr('Loading the hand model', 'بيحمّل موديل الإيد') : status === 'error' ? tr('Not running', 'مش شغال') : ENGINES.find((e) => e.id === engine)!.note}
           </div>
         )}
       </div>
-      {status === 'running' && <div className="flex justify-between text-sm" aria-live="polite"><span>{COMMAND_LABEL[command]}</span><span className="text-muted">{fps ? `${fps} fps` : ''}</span></div>}
+      {status === 'running' && <div className="flex justify-between text-sm" aria-live="polite"><span>{COMMAND_LABEL[command]}</span><span className="text-muted">{fps ? tr(`${fps} fps`, `${fps} فريم/ث`) : ''}</span></div>}
       {note && <p className="text-sm text-redline" role="status">{note}</p>}
       <EngineSwitch compact />
       <StartButton />
@@ -67,10 +68,10 @@ export function HandMenu() {
   return (
     <div ref={ref} className="relative">
       <button className="btn btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Hand size={17} aria-hidden className={status === 'running' ? 'text-ok' : ''} /><span className="hidden sm:inline">Hand control</span>
-        <span className="sr-only">{status === 'running' ? '(on)' : '(off)'}</span>
+        <Hand size={17} aria-hidden className={status === 'running' ? 'text-ok' : ''} /><span className="hidden sm:inline">{tr("Hand control", "تحكم بالإيد")}</span>
+        <span className="sr-only">{status === 'running' ? tr('(on)', '(شغال)') : tr('(off)', '(مقفول)')}</span>
       </button>
-      {open && <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[300px] rounded border bg-sheet p-3 shadow-2xl"><HandPanel /></div>}
+      {open && <div className="absolute end-0 top-[calc(100%+8px)] z-50 w-[300px] rounded border bg-sheet p-3 shadow-2xl"><HandPanel /></div>}
     </div>
   );
 }

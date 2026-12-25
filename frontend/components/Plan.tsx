@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { Building, Opening, Wall } from '@/lib/building';
 import { metres, useSettings } from '@/lib/settings';
 import type { Layers } from '@/lib/stage';
+import { tr } from '@/lib/lang';
 
 interface Props {
   building: Building; level: number; layers?: Layers; hot?: string | null; onHover?: (id: string | null) => void; onPick?: (id: string) => void;
@@ -29,12 +30,12 @@ export default function Plan({ building, level, layers = 'all', hot, onHover, on
       <g key={`${axis}${i}`}>
         <path d={`M${P(a, 0)}L${P(b, 0)}`} strokeWidth={0.16 * u} {...line} />
         {[a, b].map((v) => <path key={v} d={axis === 'x' ? `M${v - tick / 2} ${at + tick / 2}L${v + tick / 2} ${at - tick / 2}` : `M${at - tick / 2} ${v + tick / 2}L${at + tick / 2} ${v - tick / 2}`} strokeWidth={0.28 * u} />)}
-        {b - a > 1.2 && <text stroke="none" fill="currentColor" fontSize={1.75 * u} textAnchor="middle" transform={axis === 'x' ? `translate(${m} ${at - 0.8 * u})` : `translate(${at - 0.8 * u} ${m}) rotate(-90)`}>{metres(b - a, units, 1).replace(' m', '')}</text>}
+        {b - a > 1.2 && <text stroke="none" fill="currentColor" fontSize={1.75 * u} textAnchor="middle" transform={axis === 'x' ? `translate(${m} ${at - 0.8 * u})` : `translate(${at - 0.8 * u} ${m}) rotate(-90)`}>{metres(b - a, units, 1).replace(tr(' m', ' م'), '')}</text>}
       </g>
     );
   });
   return (
-    <svg viewBox={`${x0 - pad} ${z0 - pad} ${x1 - x0 + pad + (dims ? 3 * u : 1.2)} ${z1 - z0 + pad + (dims ? 3 * u : 1.2)}`} className={className} role="img" aria-label={`Floor plan, ${building.name}, ${l.name}`}>
+    <svg viewBox={`${x0 - pad} ${z0 - pad} ${x1 - x0 + pad + (dims ? 3 * u : 1.2)} ${z1 - z0 + pad + (dims ? 3 * u : 1.2)}`} className={className} role="img" aria-label={tr(`Floor plan, ${building.name}, ${l.name}`, `مسقط أفقي، ${building.name}، ${l.name}`)}>
       {l.rooms.map((r) => (
         <rect key={r.id} x={r.x} y={r.z} width={r.w} height={r.d} fill={hot === r.id ? 'rgb(var(--trace))' : 'rgb(var(--holo))'} fillOpacity={hot === r.id ? 0.34 : 0.04} className={onPick ? 'cursor-pointer transition-[fill-opacity]' : ''}
           onPointerEnter={() => onHover?.(r.id)} onPointerLeave={() => onHover?.(null)} onClick={() => onPick?.(r.id)} />
@@ -62,7 +63,7 @@ export default function Plan({ building, level, layers = 'all', hot, onHover, on
         // Narrow rooms get a vertical name, as a draughtsman would do it.
         const turn = r.w < 2.6 && r.d > r.w, run = turn ? r.d : r.w, deep = turn ? r.w : r.d, small = run < 2.9 || deep < 2.2;
         const fs = Math.min(1.75 * u, run / (r.name.length * 0.66), deep / 2.6);
-        return <g key={r.id} pointerEvents="none" fill="currentColor" textAnchor="middle" stroke="rgb(var(--sheet))" strokeWidth={fs * 0.35} strokeLinejoin="round" style={{ paintOrder: 'stroke' }} transform={`translate(${r.x + r.w / 2} ${r.z + r.d / 2})${turn ? ' rotate(-90)' : ''}`}><text y={small ? fs * 0.35 : 0} fontSize={fs} fontWeight={560}>{r.name}</text>{!small && <text y={fs * 1.3} fontSize={fs * 0.85} fillOpacity={0.8}>{(r.w * r.d).toFixed(1)} m²</text>}</g>;
+        return <g key={r.id} pointerEvents="none" fill="currentColor" textAnchor="middle" stroke="rgb(var(--sheet))" strokeWidth={fs * 0.35} strokeLinejoin="round" style={{ paintOrder: 'stroke' }} transform={`translate(${r.x + r.w / 2} ${r.z + r.d / 2})${turn ? ' rotate(-90)' : ''}`}><text y={small ? fs * 0.35 : 0} fontSize={fs} fontWeight={560}>{r.name}</text>{!small && <text y={fs * 1.3} fontSize={fs * 0.85} fillOpacity={0.8}>{(r.w * r.d).toFixed(1)}{tr(" m²", " م²")}</text>}</g>;
       })}
       {dims && <g stroke="currentColor" fill="none" opacity={0.85} pointerEvents="none">
         {string(gx, 'x')}{string(gz, 'z')}

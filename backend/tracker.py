@@ -45,7 +45,7 @@ class Tracker:
             self._track(stop)
         except Exception as e:  # tell the page why, instead of leaving it waiting
             print(f"Hand tracking stopped: {e}")
-            self._publish(hands=[], error="The Python engine stopped. The reason is printed in its window.")
+            self._publish(hands=[], error="stopped")
 
     def _track(self, stop):
         # MediaPipe is given the file's bytes, because it cannot open some non-English Windows paths.
@@ -63,7 +63,7 @@ class Tracker:
         camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
         try:
             if not camera.isOpened():
-                self._publish(hands=[], error="The Python engine could not open the camera. Close other programs that use it.")
+                self._publish(hands=[], error="no_camera")
                 return
             start, last = time.monotonic(), -1
             with vision.HandLandmarker.create_from_options(options) as marker:
@@ -73,7 +73,7 @@ class Tracker:
                         camera.set(cv2.CAP_PROP_POS_FRAMES, 0)
                         ok, frame = camera.read()
                     if not ok:
-                        self._publish(hands=[], error="The camera stopped sending pictures. Check its cable.")
+                        self._publish(hands=[], error="no_picture")
                         return
                     # Timestamps must always go up, even if two frames arrive in the same millisecond.
                     last = max(last + 1, int((time.monotonic() - start) * 1000))

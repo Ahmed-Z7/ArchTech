@@ -1,4 +1,5 @@
 import { type Building, type Kind, type Level, STRUCTURAL } from './building';
+import { tr } from '@/lib/lang';
 
 const vol = (s: number[]) => s[0] * s[1] * s[2];
 /** Typical planning ratios, kg of reinforcement per m³ of concrete. Editable on the analytics page. */
@@ -69,7 +70,7 @@ export interface Clash { id: string; level: number; severity: 'high' | 'medium';
 export function findClashes(b: Building): Clash[] {
   const out: Clash[] = [];
   for (const l of b.levels) {
-    const nameOf = (id: string) => l.rooms.find((r) => r.id === id)?.name ?? 'outside';
+    const nameOf = (id: string) => l.rooms.find((r) => r.id === id)?.name ?? tr('outside', 'بره');
     for (const c of l.columns) {
       const h = c.s / 2;
       for (const o of l.openings) {
@@ -78,18 +79,18 @@ export function findClashes(b: Building): Clash[] {
         if (Math.abs(across - o.at) > h || over <= 0.02) continue;
         // A column passing in front of a wide window is normal; one that takes a quarter of it is not.
         if (o.type === 'window' && over < (o.to - o.from) * 0.25) continue;
-        const where = o.type === 'door' ? `the ${nameOf(o.rooms[0])} to ${o.rooms[1] ? nameOf(o.rooms[1]) : 'outside'} door` : `the ${nameOf(o.rooms[0])} window`;
+        const where = o.type === 'door' ? tr(`the ${nameOf(o.rooms[0])} to ${o.rooms[1] ? nameOf(o.rooms[1]) : 'outside'} door`, `الباب بين ${nameOf(o.rooms[0])} و${o.rooms[1] ? nameOf(o.rooms[1]) : 'بره'}`) : tr(`the ${nameOf(o.rooms[0])} window`, `شباك ${nameOf(o.rooms[0])}`);
         out.push({
           id: `${b.id}-L${l.index}-${o.type}-${c.x}-${c.z}`, level: l.index, severity: o.type === 'door' ? 'high' : 'medium',
-          title: `Column cuts into ${where}`, detail: `${Math.round(over * 1000)} mm of the ${Math.round((o.to - o.from) * 1000)} mm opening is taken by a ${c.s * 1000} mm column.`,
+          title: tr(`Column cuts into ${where}`, `عمود داخل في ${where}`), detail: tr(`${Math.round(over * 1000)} mm of the ${Math.round((o.to - o.from) * 1000)} mm opening is taken by a ${c.s * 1000} mm column.`, `الفتحة ${Math.round((o.to - o.from) * 1000)} مم، والعمود واخد منها ${Math.round(over * 1000)} مم. مقاس العمود ${c.s * 1000} مم.`),
           at: [c.x, l.y + 1.1, c.z], rooms: o.rooms,
         });
       }
       for (const r of l.rooms) {
         const gap = Math.min(c.x - r.x, r.x + r.w - c.x, c.z - r.z, r.z + r.d - c.z);
         if (gap > 0.6) out.push({
-          id: `${b.id}-L${l.index}-free-${c.x}-${c.z}`, level: l.index, severity: 'medium', title: `Free-standing column in ${r.name}`,
-          detail: `It stands ${gap.toFixed(1)} m from the nearest wall. Move the wall or the grid line.`, at: [c.x, l.y + 1.1, c.z], rooms: [r.id],
+          id: `${b.id}-L${l.index}-free-${c.x}-${c.z}`, level: l.index, severity: 'medium', title: tr(`Free-standing column in ${r.name}`, `عمود واقف في نص ${r.name}`),
+          detail: tr(`It stands ${gap.toFixed(1)} m from the nearest wall. Move the wall or the grid line.`, `بعيد ${gap.toFixed(1)} م عن أقرب حيطة. حرّك الحيطة أو المحور.`), at: [c.x, l.y + 1.1, c.z], rooms: [r.id],
         });
       }
     }
@@ -105,8 +106,8 @@ export function programme(b: Building): { activities: Activity[]; days: number }
   for (const l of b.levels) {
     const q = takeoff(b, { level: l.index });
     const frame = Math.max(2, Math.ceil(q.formwork / 90 + q.concrete / 60));
-    activities.push({ level: l.index, name: 'Structure', start: t, days: frame });
-    if (q.masonry > 5) activities.push({ level: l.index, name: 'Walls and glazing', start: t + frame + 7, days: Math.max(2, Math.ceil(q.masonry / 45)) });
+    activities.push({ level: l.index, name: tr('Structure', 'الخرسانة'), start: t, days: frame });
+    if (q.masonry > 5) activities.push({ level: l.index, name: tr('Walls and glazing', 'الحوائط والإزاز'), start: t + frame + 7, days: Math.max(2, Math.ceil(q.masonry / 45)) });
     t += frame;
   }
   return { activities, days: Math.max(...activities.map((a) => a.start + a.days)) };

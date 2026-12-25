@@ -4,6 +4,8 @@ Hold the building in your hands. ArchTech shows a building as a 3D hologram that
 
 Project owner: Malak Mohamed
 
+The site is in Egyptian Arabic and English. The button at the top of every page switches between them.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 20.9 or newer.
@@ -42,8 +44,8 @@ Then choose **Python** in the hand control panel. If the server does not answer,
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Landing page |
-| `/onboarding` | The story in seven steps, with a gesture practice |
+| `/onboarding` | The story. A first visit always starts here |
+| `/` | Landing page, once the story is finished or skipped |
 | `/workspace` | The 3D model and hand control |
 | `/projects` | Sample buildings and your uploads |
 | `/explorer` | Building, floor, apartment, room |
@@ -77,7 +79,9 @@ A gesture counts after 6 matching frames, and only one command is live at a time
 - Uploads (`.glb`, `.gltf`, `.obj`, up to 150 MB), notes and settings are kept in this browser. They are not shared between computers.
 - Quantities are measured from the sample models. Steel ratios are typical planning values. Do not build from them.
 - Browsers open the camera only on `localhost` or `https`.
-- The film clips play from YouTube and TED, so they need internet.
+- The Iron Man 3 scene plays from YouTube, so it needs internet.
+- Sounds are generated in the browser (`frontend/lib/sound.ts`). The speaker button at the top turns them off.
+- Text lives next to its translation as `tr('English', 'عربي')`. Change both when you edit one.
 
 ## Check the code
 
@@ -90,5 +94,5 @@ npm test
 ## Credits
 
 - `frontend/public/models/house.glb`: by local.yany, CC BY.
-- Hand tracking: Google MediaPipe. Typeface: Archivo, SIL Open Font License.
+- Hand tracking: Google MediaPipe. Typefaces: Archivo and Alexandria, SIL Open Font License.
 - `reference/hand_gesture_ar.py` is the original gesture script. Its authors are named at the top of the file.

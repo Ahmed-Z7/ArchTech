@@ -1,37 +1,39 @@
 {
   "name": "archtech-frontend",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@mediapipe/camera_utils": "^0.3.1675466862",
-    "@mediapipe/drawing_utils": "^0.3.1675466124",
-    "@mediapipe/hands": "^0.4.1675469240",
-    "@react-three/drei": "^9.89.0",
-    "@react-three/fiber": "^8.15.11",
-    "@types/three": "^0.160.0",
-    "clsx": "^2.1.0",
-    "framer-motion": "^11.0.3",
-    "gsap": "^3.12.5",
-    "lucide-react": "^0.323.0",
-    "next": "14.1.0",
-    "react": "^18",
-    "react-dom": "^18",
-    "tailwind-merge": "^2.2.0",
-    "three": "^0.160.0"
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@mediapipe/tasks-vision": "^0.10.21",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.160.1",
+    "zustand": "^4.5.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "autoprefixer": "^10.0.1",
-    "postcss": "^8",
-    "tailwindcss": "^3.3.0",
-    "typescript": "^5"
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.160.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,76 +1,66 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Rajdhani:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Two themes, both from the drawing office.
+   Cyanotype: white line on Prussian blue. Drafting film: blue line on cool film.
+   Yellow is the architect's trace paper. Red is the engineer's markup pen. */
 :root {
-  --neon-cyan: #00f3ff;
-  --neon-pink: #bc13fe;
-  --neon-gold: #ffcc00;
-  --bg-dark: #020205;
+  --ground: 11 25 74; --sheet: 17 35 95; --raise: 27 49 121; --ink: 240 244 255; --muted: 172 188 232; --line: 150 174 240;
+  --holo: 158 200 255; --trace: 255 214 82; --redline: 255 122 92; --ok: 132 226 178; --onaccent: 11 25 74;
+  --line-a: .26; color-scheme: dark;
+}
+[data-theme='film'] {
+  --ground: 232 237 245; --sheet: 245 248 252; --raise: 214 223 238; --ink: 13 30 84; --muted: 70 86 134; --line: 40 66 150;
+  --holo: 26 74 190; --trace: 122 84 0; --redline: 188 46 18; --ok: 14 110 66; --onaccent: 245 248 252;
+  --line-a: .22; color-scheme: light;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--bg-dark);
-  color: white;
-  overflow: hidden;
-  font-family: 'Rajdhani', sans-serif;
+@layer base {
+  * { border-color: rgb(var(--line) / var(--line-a)); }
+  html { background: rgb(var(--ground)); -webkit-text-size-adjust: 100%; }
+  body { @apply bg-ground text-ink font-sans text-base antialiased; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-stretch: 116%; font-weight: 620; letter-spacing: -0.018em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid rgb(var(--trace)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--trace)); color: rgb(var(--onaccent)); }
+  input[type='range'] { appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 4px; background: rgb(var(--line) / .38); }
+  input[type='range']::-moz-range-track { height: 4px; background: rgb(var(--line) / .38); }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 12px; height: 20px; margin-top: -8px; background: rgb(var(--holo)); border-radius: 2px; }
+  input[type='range']::-moz-range-thumb { width: 12px; height: 20px; border: 0; background: rgb(var(--holo)); border-radius: 2px; }
+  input[type='checkbox'], input[type='radio'] { accent-color: rgb(var(--holo)); }
 }
+@layer components {
+  .panel { @apply border rounded; background: rgb(var(--sheet) / .82); backdrop-filter: blur(14px); }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded border px-4 min-h-[42px] text-sm font-medium transition-colors duration-150 whitespace-nowrap; }
+  .btn:hover { background: rgb(var(--line) / .16); }
+  .btn:disabled { opacity: .45; pointer-events: none; }
+  .btn-main { @apply bg-trace text-onaccent border-transparent; font-weight: 640; }
+  .btn-main:hover { background: rgb(var(--trace) / .86); }
+  .btn-sm { min-height: 36px; padding-inline: .7rem; }
+  .btn[aria-pressed='true'], .btn[aria-current='true'] { background: rgb(var(--holo)); color: rgb(var(--onaccent)); border-color: transparent; }
+  .icon-btn { @apply btn; width: 40px; min-height: 40px; padding: 0; }
+  .field { @apply rounded border bg-transparent px-3 min-h-[42px] text-sm w-full; }
+  select.field option { background: rgb(var(--sheet)); color: rgb(var(--ink)); }
+  .wide { font-stretch: 118%; }
+  .narrow { font-stretch: 78%; }
+  .page { @apply mx-auto w-full max-w-[1400px] px-5 md:px-8 pb-20 pt-8; }
+  .dim { @apply text-muted; }
+  table.data { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  table.data th { text-align: left; font-weight: 500; color: rgb(var(--muted)); padding: .5rem .75rem .5rem 0; border-bottom: 1px solid rgb(var(--line) / .4); }
+  table.data td { padding: .55rem .75rem .55rem 0; border-bottom: 1px solid rgb(var(--line) / var(--line-a)); }
+  table.data .n { text-align: right; }
+}
+/* A dimension line: the one drawing convention every reader of plans knows. */
+.dimline { position: relative; height: 1px; background: currentColor; }
+.dimline::before, .dimline::after { content: ''; position: absolute; top: -5px; width: 1px; height: 11px; background: currentColor; transform: rotate(35deg); }
+.dimline::before { left: 0; } .dimline::after { right: 0; }
 
-.scanlines {
-  position: relative;
-  overflow: hidden;
-}
-
-.scanlines::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%,
-    rgba(0, 0, 0, 0.25) 50%
-  ), linear-gradient(
-    90deg,
-    rgba(255, 0, 0, 0.06),
-    rgba(0, 255, 0, 0.02),
-    rgba(0, 0, 255, 0.06)
-  );
-  z-index: 10;
-  background-size: 100% 4px, 3px 100%;
-  pointer-events: none;
-}
-
-.glass {
-  background: rgba(2, 2, 10, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 243, 255, 0.2);
-  box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
-}
-
-.neon-border {
-  border: 1px solid var(--neon-cyan);
-  box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 5px var(--neon-cyan);
-}
-
-.neon-text {
-  text-shadow: 0 0 10px var(--neon-cyan);
-}
-
-@keyframes pulse-pink {
-  0%, 100% { opacity: 0.3; filter: brightness(1); }
-  50% { opacity: 1; filter: brightness(2) drop-shadow(0 0 15px #bc13fe); }
-}
-
-.animate-pulse-pink {
-  animation: pulse-pink 2s infinite ease-in-out;
-}
-
-.grid-bg {
-  background-image: 
-    linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
-  background-size: 50px 50px;
-}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.rise { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.draw { stroke-dasharray: 1; animation: draw 1.6s cubic-bezier(.4,0,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
+[data-motion='off'] *, [data-motion='off'] *::before { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }

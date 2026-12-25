@@ -21,6 +21,7 @@ import { GESTURES } from '@/lib/gesture/guide';
 import { hub, useCommand, useHub } from '@/lib/gesture/hub';
 import { DIR, RTL, tr } from '@/lib/lang';
 import { useSettings } from '@/lib/settings';
+import { afterStory, finishStory } from '@/lib/visit';
 import { play } from '@/lib/sound';
 import { HOME, Stage } from '@/lib/stage';
 import { VILLA } from './index';
@@ -38,7 +39,7 @@ function glide(ms: number, fn: (k: number) => void, wait = 0) {
 }
 
 export default function Onboarding() {
-  const router = useRouter(), set = useSettings((s) => s.set);
+  const router = useRouter();
   const q = router.query.step as Step | undefined, step: Step = q && STEPS.includes(q) ? q : 'start', i = STEPS.indexOf(step);
   const go = useCallback((n: number) => { if (n < 0 || n >= STEPS.length) return; play('step'); void router.push({ query: { step: STEPS[n] } }, undefined, { shallow: true, scroll: true }); }, [router]);
   useEffect(() => {
@@ -50,17 +51,16 @@ export default function Onboarding() {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [go, i]);
-  const enter = () => set({ story: true });
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
       <Head><title>{tr('The story · ArchTech', 'القصة · ArchTech')}</title></Head>
       <Ambient className="fixed inset-0 -z-10 h-full w-full" />
       <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 px-5 md:px-8">
-        <Link href="/" onClick={enter} aria-label={tr('ArchTech home', 'ArchTech، الرئيسية')}><Logo height={27} /></Link>
-        <div className="flex items-center gap-1 md:gap-3">{step !== 'start' && <Link href="/" onClick={enter} className="hidden px-2 py-2 text-sm text-muted hover:text-ink sm:block">{tr('Go to the site', 'ادخل الموقع على طول')}</Link>}<Prefs /></div>
+        <Link href="/" onClick={finishStory} aria-label={tr('ArchTech home', 'ArchTech، الرئيسية')}><Logo height={27} /></Link>
+        <div className="flex items-center gap-1 md:gap-3">{step !== 'start' && <Link href={afterStory()} onClick={finishStory} className="hidden px-2 py-2 text-sm text-muted hover:text-ink sm:block">{tr('Go to the site', 'ادخل الموقع على طول')}</Link>}<Prefs /></div>
       </header>
       <main key={step} className="wipe relative flex min-h-0 flex-1 flex-col">
-        {step === 'start' && <Start next={() => go(1)} enter={enter} />}{step === 'read' && <Read />}{step === 'gap' && <Gap />}{step === 'cost' && <Cost />}{step === 'insight' && <Insight />}{step === 'next' && <Next />}{step === 'try' && <Try />}{step === 'role' && <Role />}
+        {step === 'start' && <Start next={() => go(1)} />}{step === 'read' && <Read />}{step === 'gap' && <Gap />}{step === 'cost' && <Cost />}{step === 'insight' && <Insight />}{step === 'next' && <Next />}{step === 'try' && <Try />}{step === 'role' && <Role />}
       </main>
       <div key={`${step}-line`} aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 overflow-hidden"><i className="scan" /></div>
       {i > 0 && <footer className="sticky bottom-0 z-20 flex h-[68px] shrink-0 items-center gap-4 border-t bg-ground px-5 md:px-8">
@@ -80,7 +80,7 @@ const Two = ({ words, show, flip = false }: { words: React.ReactNode; show: Reac
 const VIEW = 'h-[34dvh] min-h-[230px] lg:h-[70dvh]';
 
 /** The building assembles itself from the ground up, then turns toward the pointer. */
-function Start({ next, enter }: { next: () => void; enter: () => void }) {
+function Start({ next }: { next: () => void }) {
   const [stage] = useState(() => { const s = new Stage({ explode: 1, cut: 0.04 }); s.aim(HOME.yaw - 1.5, 0.12); return s; }), [leaving, setLeaving] = useState(false), out = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
     let yaw = HOME.yaw - 1.5, id = 0;
@@ -106,7 +106,7 @@ function Start({ next, enter }: { next: () => void; enter: () => void }) {
         <h1 className="wide max-w-[11ch] text-4xl"><Rise text={tr('Hold the building in your hands', 'امسك المبنى بإيدك')} /></h1>
         <div className="stagger mt-6">
           <p className="max-w-[36ch] text-lg">{tr('From a flat drawing nobody can read, to a hologram you turn with your bare hands. The story takes two minutes.', 'من رسمة على ورق محدش فاهمها، لهولوجرام بتلفه بإيدك. الحكاية كلها دقيقتين.')}</p>
-          <div className="mt-8 flex flex-wrap gap-3"><button className="btn btn-main glow min-h-[52px] px-8 text-lg" onClick={begin}>{tr('Start the story', 'ابدأ الحكاية')}<ArrowLeft size={19} className="ltr:-scale-x-100" aria-hidden /></button><Link href="/" onClick={enter} className="btn min-h-[52px] px-6">{tr('Go to the site', 'ادخل الموقع على طول')}</Link></div>
+          <div className="mt-8 flex flex-wrap gap-3"><button className="btn btn-main glow min-h-[52px] px-8 text-lg" onClick={begin}>{tr('Start the story', 'ابدأ الحكاية')}<ArrowLeft size={19} className="ltr:-scale-x-100" aria-hidden /></button><Link href={afterStory()} onClick={finishStory} className="btn min-h-[52px] px-6">{tr('Go to the site', 'ادخل الموقع على طول')}</Link></div>
         </div>
       </div>
     </div>
@@ -202,7 +202,7 @@ function Try() {
 }
 function Role() {
   const set = useSettings((s) => s.set), router = useRouter();
-  const pick = (role: 'architect' | 'civil' | 'student', to: string) => { set({ role, story: true }); play('key'); void router.push(to); };
+  const pick = (role: 'architect' | 'civil' | 'student', to: string) => { set({ role }); finishStory(); play('key'); void router.push(to); };
   const card = (role: 'architect' | 'civil' | 'student', title: string, text: string, to: string, color: string) => (
     <button key={role} onClick={() => pick(role, to)} className="group grid content-start gap-3 rounded border bg-sheet p-6 text-start transition-[background-color,transform] duration-200 hover:-translate-y-1 hover:bg-raise"><span className={`h-1 w-12 ${color}`} /><span className="wide text-xl font-semibold">{title}</span><span className="text-muted">{text}</span><span className="mt-3 inline-flex items-center gap-2 font-medium">{tr("Start here", "ابدأ من هنا")}<ArrowLeft size={16} aria-hidden className="transition-transform ltr:-scale-x-100 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" /></span></button>
   );
@@ -214,7 +214,7 @@ function Role() {
         {card('civil', tr('I build', 'أنا بنفّذ'), tr('See clashes, notes and sign-offs, floor by floor.', 'شوف التعارضات والملاحظات والاعتمادات دور دور.'), '/collaboration', 'bg-redline')}
         {card('student', tr('I am learning', 'أنا بتعلم'), tr('Short lessons on reading plans and structure.', 'دروس قصيرة في قراية الرسومات والإنشاء.'), '/guide', 'bg-holo')}
       </div>
-      <Link href="/" onClick={() => set({ story: true })} className="mt-6 inline-flex min-h-[42px] items-center self-start underline underline-offset-4">{tr('Or open the home page', 'أو افتح الصفحة الرئيسية')}</Link>
+      <Link href="/" onClick={finishStory} className="mt-6 inline-flex min-h-[42px] items-center self-start underline underline-offset-4">{tr('Or open the home page', 'أو افتح الصفحة الرئيسية')}</Link>
     </div>
   );
 }

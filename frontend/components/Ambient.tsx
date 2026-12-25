@@ -13,6 +13,7 @@ export default function Ambient({ className = '' }: { className?: string }) {
     const fresh = (r: (typeof runs)[number], any = false) => { r.across = Math.random() < 0.5; r.line = Math.round((Math.random() * (r.across ? h : w)) / G) * G; r.v = (90 + Math.random() * 170) * (Math.random() < 0.5 ? -1 : 1); const len = r.across ? w : h; r.p = any ? Math.random() * len : r.v > 0 ? -160 : len + 160; r.warm = Math.random() < 0.22; };
     const size = () => { const d = Math.min(1.5, devicePixelRatio || 1); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); runs.forEach((r) => fresh(r, true)); if (still) paint(0); };
     const paint = (dt: number) => {
+      if (!c.isConnected) return;
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = ink('--line', 0.07); ctx.lineWidth = 1; ctx.beginPath();
       for (let x = 0; x <= w; x += G) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); }

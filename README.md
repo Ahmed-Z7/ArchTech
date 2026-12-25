@@ -44,7 +44,7 @@ Then choose **Python** in the hand control panel. If the server does not answer,
 
 | Page | What it is for |
 | --- | --- |
-| `/onboarding` | The story. A first visit always starts here |
+| `/onboarding` | The story. Every opening of the site starts here, whichever page was opened |
 | `/` | Landing page, once the story is finished or skipped |
 | `/workspace` | The 3D model and hand control |
 | `/projects` | Sample buildings and your uploads |

@@ -1,10 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
-import { useEffect } from 'react';
 import HandScene from '@/components/HandScene';
-import { Logo, Mark } from '@/components/Logo';
+import { Logo } from '@/components/Logo';
 import Plan from '@/components/Plan';
 import SplitView from '@/components/SplitView';
 import Prefs from '@/components/ui/Prefs';
@@ -13,7 +11,6 @@ import { drawingLoad } from '@/lib/analysis';
 import { getBuilding } from '@/lib/building';
 import type { DemoStep } from '@/lib/gesture/demo';
 import { GESTURES } from '@/lib/gesture/guide';
-import { useSettings } from '@/lib/settings';
 import { DIR, RTL, tr } from '@/lib/lang';
 
 const at = (pose: 'PALM' | 'FIST' | 'PINCH' | 'TWO', x: number, y: number, ms: number): DemoStep => ({ ms, hands: [{ pose, x, y }] });
@@ -26,10 +23,7 @@ export const VILLA: DemoStep[] = [
 ];
 
 export default function Landing() {
-  const b = getBuilding('nile-terrace'), load = drawingLoad(b), seen = useSettings((s) => s.story), router = useRouter();
-  // The story comes before the site. A first visit starts there; finishing or skipping it opens this page.
-  useEffect(() => { if (!seen) void router.replace('/onboarding'); }, [seen, router]);
-  if (!seen) return <div className="grid min-h-dvh place-items-center" role="status" aria-label={tr("Opening the story", "القصة بتفتح")}><Mark size={72} /></div>;
+  const b = getBuilding('nile-terrace'), load = drawingLoad(b);
   return (
     <>
       <Head><title>{tr("ArchTech · Hold the building in your hands", "ArchTech · امسك المبنى بإيدك")}</title></Head>
